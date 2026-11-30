@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDia
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from . import finish
-from . import __version__, edit, exif, files, imageio, settings, theme, widgets
+from . import __version__, edit, exif, family, files, imageio, settings, theme, widgets
 from .folder import IMAGE_EXTS, Folder, is_image
 from .thumbs import Grid, Strip, Thumbs
 from .viewer import FIT, FIT_BIG, ImageView
@@ -191,6 +191,9 @@ class MainWindow(QMainWindow):
         self._act(f, "Re&name...", self.rename, "F2", key="rename")
         self._act(f, "&Delete", self.delete, "Del", key="delete")
         self._act(f, "Show in &folder", self.show_in_folder, key="folder")
+        # IrfanView's "Open with external editor" (Shift+E): the family's editor, shown once it's installed
+        self._act(f, "&Edit in Paragon Photo", self.edit_in_photo, "Shift+E", key="photo")
+        f.aboutToShow.connect(self._photo_shown)
         f.addSeparator()
         self._act(f, "E&xit", self.close, key="exit")
 
@@ -459,7 +462,7 @@ class MainWindow(QMainWindow):
         self.acts["crop"].setEnabled(has and sel)
         self.acts["undo"].setEnabled(bool(self.undo_stack))
         self.acts["redo"].setEnabled(bool(self.redo_stack))
-        for key in ("copy_to", "move_to", "rename", "delete", "folder", "wallpaper"):
+        for key in ("copy_to", "move_to", "rename", "delete", "folder", "wallpaper", "photo"):
             self.acts[key].setEnabled(in_folder)
         for key in ("next", "prev", "first", "last", "slideshow"):
             self.acts[key].setEnabled(self.folder.count > 1)
@@ -705,6 +708,24 @@ class MainWindow(QMainWindow):
     def show_in_folder(self):
         if self.path:
             files.show_in_folder(self.path)
+
+    # the family's links (family.py; tests replace them)
+    find = staticmethod(family.find)
+    launch = staticmethod(family.launch)
+
+    def _photo_shown(self):
+        """Edit in Paragon Photo appears only when Paragon Photo is installed (looked up each time File opens)."""
+        self.acts["photo"].setVisible(bool(self.find("Paragon Photo")))
+
+    def edit_in_photo(self) -> bool:
+        """The picture in Paragon Photo, the family's image editor; unsaved changes are saved (or not) first, so it
+        opens what you see."""
+        if not self.path or not os.path.exists(self.path) or not self._may_leave():
+            return False
+        if not self.launch("Paragon Photo", [self.path]):
+            self._ask("error", "Paragon Photo isn't installed: PR7-U (the family installer) installs it.")
+            return False
+        return True
 
     def wallpaper(self):
         if self.path and not files.set_wallpaper(self.path) and sys.platform == "win32":

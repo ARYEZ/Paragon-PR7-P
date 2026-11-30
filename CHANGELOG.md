@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- File > **Edit in Paragon Photo** (Shift+E, IrfanView's external editor key) opens the picture in the family's image
+  editor. It appears once Paragon Photo is installed; a changed picture asks to save first.
+
 ## 0.3.3
 
 - The family list (`family.py`) knows the three newest Paragon apps: PR7-HW (hardware information), PR7-BK

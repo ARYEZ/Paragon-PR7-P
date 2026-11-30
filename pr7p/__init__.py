@@ -1,3 +1,3 @@
 """Paragon PR7-P: an image viewer that works the way IrfanView and ImageGlass work."""
 
-__version__ = "0.3.3"
+__version__ = "0.3.4"

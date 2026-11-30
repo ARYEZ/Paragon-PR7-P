@@ -226,3 +226,23 @@ def test_selftest(pictures, tmp_path, qapp):
     got = json.loads(out.read_text())
     assert len(got["names"]) == 8 and got["thumbs"] and got["fonts"]
     assert got["sizes"]["IMG_2044.jpg"] == [400, 600] and got["cameras"] == {"IMG_2042.jpg": "FUJIFILM X-T5"}
+
+
+def test_edit_in_paragon_photo(window, pictures):
+    launched = []
+    window.find = lambda name: "/opt/photo/paragon-photo" if name == "Paragon Photo" else None
+    window.launch = lambda name, args: launched.append((name, args)) or True
+    window._photo_shown()
+    assert window.acts["photo"].isVisible() and not window.acts["photo"].isEnabled()   # nothing open yet
+    assert window.acts["photo"].shortcut().toString() == "Shift+E"
+    window.open_path(str(pictures[0]))
+    assert window.acts["photo"].isEnabled()
+    window.acts["rotate_right"].trigger()
+    window.answers["save_changes"] = "cancel"                    # a changed picture asks first; cancel stays
+    assert not window.edit_in_photo() and launched == []
+    window.answers["save_changes"] = "discard"
+    assert window.edit_in_photo()
+    assert launched == [("Paragon Photo", [str(pictures[0])])]
+    window.find = lambda name: None                              # not installed: the item is hidden
+    window._photo_shown()
+    assert not window.acts["photo"].isVisible()
