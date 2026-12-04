@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5
+
+- The family list (`family.py`) knows the newest Paragon app: PR7-H (batch renamer and media manager),
+  so links between the apps and the PR7-U offer find it.
+
 ## 0.3.4
 
 - File > **Edit in Paragon Photo** (Shift+E, IrfanView's external editor key) opens the picture in the family's image
